@@ -22,13 +22,16 @@ What has been seen working, in scripted runs with no window:
 - It presses the game's own "Y STAND UP" prompt, and the mercenary stands and walks.
 - Lighting, textures and the character look right in the frame dumps.
 - `tools/check.sh` is that route, 210 s with a pass/fail summary. It passed on an AMD integrated GPU
-  (Linux, Mesa RADV) on the pinned AntBox release, with the picture drawn full width.
+  (Linux, Mesa RADV) and on an NVIDIA desktop GPU (Linux, proprietary driver) on the pinned AntBox
+  release, with the picture drawn full width. Vulkan's validation layer reports one image-layout
+  mistake in AntBox's renderer on the NVIDIA run; it has no visible effect so far and is with
+  AntBox's maintainers.
 
 What has **not** been tested:
 
 - Playing in a window by hand, a real controller, or the keyboard.
 - Sound: it plays (music streams, sound banks load), but nobody has listened to it.
-- Anything past the first minutes of the first level, saves, and other GPUs (NVIDIA not yet).
+- Anything past the first minutes of the first level, saves, and other GPUs.
 - Windows. Linux is the only target so far.
 
 Known problems:
