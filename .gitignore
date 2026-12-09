@@ -1,0 +1,60 @@
+# Game files and disc images (the player's own copy; never committed)
+/game
+/game/
+/game_files/
+*.iso
+*.xiso
+*.7z
+*.zip
+*.xbe
+*.xbx
+*.xmv
+*.xwb
+*.xsb
+*.wma
+*.bik
+DATAxbox/
+GameFiles/
+
+# Generated C (lifted from default.xbe; never committed)
+/gen/
+gen/
+gen-*/
+src/**/recomp/gen/
+src/**/recomp/gen-*/
+
+# Builds
+build/
+build-*/
+bin/
+bin-*/
+dist/
+*.o
+*.obj
+*.a
+*.so
+*.exe
+*.dll
+*.pdb
+*.map
+
+# Dumps, captures, saves, analysis
+*.dmp
+*.core
+core
+core.*
+*.bmp
+*.rdc
+*.u24be
+/saves/
+/dumps/
+
+# Scratch work, local tool installs, Ghidra extraction (work/ghidra/)
+/work/
+/third_party/
+.venv/
+__pycache__/
+*.pyc
+
+# Logs
+*.log

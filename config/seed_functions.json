@@ -1,0 +1,37 @@
+[
+ {
+  "start": "0x002D4876",
+  "observed": false,
+  "note": "XPP (XDK 5849, same library as Eve of Destruction): matches EoD 0x001DBCF8 (probably XInitDevices [guess]). Matched by bytes with absolute addresses masked, one hit each [verified: work/xbe byte match, 2026-12-07]."
+ },
+ {
+  "start": "0x002D496C",
+  "observed": true,
+  "note": "XPP (XDK 5849, same library as Eve of Destruction): matches EoD 0x001DC936, the USB stack's callback [guess]; 'Failed to resolve VA' at boot 1 (pushes the tag 'USBH'). Matched by bytes with absolute addresses masked, one hit each [verified: work/xbe byte match, 2026-12-07]."
+ },
+ {
+  "start": "0x002D7489",
+  "observed": true,
+  "note": "XPP (XDK 5849, same library as Eve of Destruction): matches EoD 0x001DDC96, a USB callback on the OHCI DPC path [guess]; 'Failed to resolve VA' at boot 1. Matched by bytes with absolute addresses masked, one hit each [verified: work/xbe byte match, 2026-12-07]."
+ },
+ {
+  "start": "0x002D6A35",
+  "observed": false,
+  "note": "XPP (XDK 5849, same library as Eve of Destruction): matches EoD 0x001DD231, the pad report callback [guess]. Matched by bytes with absolute addresses masked, one hit each [verified: work/xbe byte match, 2026-12-07]."
+ },
+ {
+  "start": "0x002D6A87",
+  "observed": false,
+  "note": "XPP (XDK 5849, same library as Eve of Destruction): matches EoD 0x001DD283 (pointer in data, decodes as a function). Matched by bytes with absolute addresses masked, one hit each [verified: work/xbe byte match, 2026-12-07]."
+ },
+ {
+  "start": "0x002D6E6A",
+  "observed": false,
+  "note": "XPP (XDK 5849, same library as Eve of Destruction): matches EoD 0x001DD677 (pointer in data, decodes as a function). Matched by bytes with absolute addresses masked, one hit each [verified: work/xbe byte match, 2026-12-07]."
+ },
+ {
+  "start": "0x002D8882",
+  "observed": false,
+  "note": "XPP (XDK 5849, same library as Eve of Destruction): matches EoD 0x001E1D8F (pointer in data, decodes as a function). Matched by bytes with absolute addresses masked, one hit each [verified: work/xbe byte match, 2026-12-07]."
+ }
+]
