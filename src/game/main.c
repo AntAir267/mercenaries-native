@@ -315,15 +315,11 @@ static void runtime_defaults(void)
     env_default("RECOMP_VBLANK", "1");
     /* The NV2A pushbuffer executor: without it nothing is drawn. */
     env_default("RECOMP_PB_EXEC", "1");
-    /* Two emulated pads, though Mercenaries is single-player: with one, the
-     * title's USB code loops in its transfer-descriptor walk (0x002DB779,
-     * called from XPP 0x002D551F) and frames stop at about flip 55; with two
-     * it enumerates and reaches the main menu [verified: boots 2 and 3,
-     * 2026-12-07]. Cause: the title's pad poll queues XInputSetState
-     * faster than AntBox's OHCI (4 ms) retired control transfers; fixed in
-     * AntBox 33af2c2c (unreleased). Back to one pad once the pin has it.
-     * One player: every controller merges into the first pad. */
-    env_default("RECOMP_USB_PADS", "2");
+    /* One emulated pad: Mercenaries is single-player, and every controller
+     * merges into it. Until AntBox c1e02752 one pad hung the title's USB code
+     * (it queues XInputSetState faster than the old OHCI timing retired
+     * control transfers; fixed in AntBox 33af2c2c), so two were used then. */
+    env_default("RECOMP_USB_PADS", "1");
     xbox_InputSetPlayers(1);
     /* Name every call to an address the recompiler could only stub (MA2's
      * front end silently ran without menus from one). Each logs once. */

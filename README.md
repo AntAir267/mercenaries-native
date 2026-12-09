@@ -22,7 +22,7 @@ What has been seen working, in scripted runs with no window:
 - It presses the game's own "Y STAND UP" prompt, and the mercenary stands and walks.
 - Lighting, textures and the character look right in the frame dumps.
 - `tools/check.sh` is that route, 210 s with a pass/fail summary. It passed on an AMD integrated GPU
-  (Linux, Mesa RADV).
+  (Linux, Mesa RADV) on the pinned AntBox release, with the picture drawn full width.
 
 What has **not** been tested:
 
@@ -33,13 +33,6 @@ What has **not** been tested:
 
 Known problems:
 
-- **On the AntBox release this repository pins (`ANTBOX_PIN`), the right half of the screen is
-  smeared into horizontal streaks.** The game draws to a double-width antialiased surface, which
-  that release doesn't handle. The fix is in AntBox's next release. The menu-to-gameplay run above
-  was made on a development build of AntBox with that fix; it isn't public yet.
-- With one emulated controller, the game's USB code can hang early in boot. This is an AntBox bug,
-  fixed for its next release. Until then the port presents two emulated controllers. Every real
-  controller still drives player 1, so you don't need two.
 - The sky and large walls behind the main menu show wavy banding. It isn't known yet whether
   that's a fault.
 
