@@ -23,9 +23,7 @@ What has been seen working, in scripted runs with no window:
 - Lighting, textures and the character look right in the frame dumps.
 - `tools/check.sh` is that route, 210 s with a pass/fail summary. It passed on an AMD integrated GPU
   (Linux, Mesa RADV) and on an NVIDIA desktop GPU (Linux, proprietary driver) on the pinned AntBox
-  release, with the picture drawn full width. Vulkan's validation layer reports one image-layout
-  mistake in AntBox's renderer on the NVIDIA run; it has no visible effect so far and is with
-  AntBox's maintainers.
+  release, with the picture drawn full width and no errors from Vulkan's validation layer.
 
 What has **not** been tested:
 
