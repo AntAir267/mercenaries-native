@@ -56,6 +56,9 @@
 #endif
 /* The opt-in enhancements layer (CMakeLists.txt): enhance.toml beside the
  * executable. */
+#if defined(XBOXRECOMP_HAVE_OVERLAY)
+#include "overlay/xbox_settings.h"  /* xbox_SettingsInit */
+#endif
 #if defined(MERC_HAVE_ENHANCE)
 #include "enhance.h"                /* xbox_enhance_init */
 #include "enhance_cfg.h"            /* enhance_cfg_report_unused */
@@ -295,13 +298,37 @@ static int boot_and_run(void)
     return 0;
 }
 
-/* A runtime setting unless the environment already names one. */
+/* A runtime setting unless the environment (or settings.toml) already names
+ * one; also the overlay's default for it. */
 void xbox_InputSetPlayers(int players);         /* input_map.h */
 
 static void env_default(const char *name, const char *value)
 {
     setenv(name, value, 0);
+#if defined(XBOXRECOMP_HAVE_OVERLAY)
+    xbox_SettingsGameDefault(name, value);
+#endif
 }
+
+#if defined(XBOXRECOMP_HAVE_OVERLAY)
+/* The overlay's settings, kept in settings.toml in the save folder. Before
+ * the defaults: the environment wins over the file, the file over them. */
+static void settings_load(void)
+{
+    /* A single-player port: no online rows. */
+    xbox_SettingsHide(XS_ONLINE_MODE);
+    xbox_SettingsHide(XS_ONLINE_REACTIONS);
+#if __has_include("overlay/xbox_settings_rows.h")
+    xbox_SettingsInitAt(s_save_dir);
+#else                                   /* an older AntBox: the same file */
+    char path[PATH_MAX + 16];
+
+    snprintf(path, sizeof path, "%s/settings.toml", s_save_dir);
+    setenv("RECOMP_SETTINGS", path, 0);
+    xbox_SettingsInit("mercenaries-native");
+#endif
+}
+#endif
 
 /* What this title needs from the runtime: what Eve of Destruction needed
  * (same XDK), until bring-up here confirms each (DESIGN.md). Set before anything in the runtime reads its settings. */
@@ -316,9 +343,9 @@ static void runtime_defaults(void)
     /* The NV2A pushbuffer executor: without it nothing is drawn. */
     env_default("RECOMP_PB_EXEC", "1");
     /* One emulated pad: Mercenaries is single-player, and every controller
-     * merges into it. Until AntBox c1e02752 one pad hung the title's USB code
+     * merges into it. With older AntBox versions one pad hung the title's USB code
      * (it queues XInputSetState faster than the old OHCI timing retired
-     * control transfers; fixed in AntBox 33af2c2c), so two were used then. */
+     * control transfers; since fixed in AntBox), so two were used then. */
     env_default("RECOMP_USB_PADS", "1");
     xbox_InputSetPlayers(1);
     /* Name every call to an address the recompiler could only stub (MA2's
@@ -379,12 +406,18 @@ int main(int argc, char **argv)
     }
     snprintf(s_xbe_path, sizeof s_xbe_path, "%s/default.xbe", s_game_dir);
 
+#if defined(XBOXRECOMP_HAVE_OVERLAY)
+    settings_load();
+#endif
     runtime_defaults();
 #if defined(MERC_HAVE_ENHANCE)
     /* After the defaults (the environment wins over the file, the file over
      * the stock values), before anything starts the guest or a backend. */
     xbox_enhance_init(recomp_exe_dir(), NULL);
     enhance_cfg_report_unused();
+#endif
+#if defined(XBOXRECOMP_HAVE_OVERLAY)
+    xbox_SettingsFinish();          /* after the last default */
 #endif
 
     /* With RECOMP_FB_WINDOW set this opens the framebuffer window on the

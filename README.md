@@ -10,26 +10,35 @@ replaces the Xbox kernel natively and draws through Vulkan.
 no code generated from the game. Its `regen.sh` makes that code on your machine
 from your own `default.xbe`.
 
-## How far it is (2026-12-09)
+## How far it is (2026-12-24)
 
-**Very early: two days of work. Nobody has played it by hand yet.**
+**Early: only the start of the first level has been tested, by scripted runs. Nobody has played it
+through by hand yet.**
 
-What has been seen working, in scripted runs with no window:
+What has been seen working in those runs:
 
-- It boots to the title screen and the main menu.
-- A scripted controller goes through the menus' defaults into the first level, inside the
-  transport plane.
-- It presses the game's own "Y STAND UP" prompt, and the mercenary stands and walks.
-- Lighting, textures and the character look right in the frame dumps.
-- `tools/check.sh` is that route, 210 s with a pass/fail summary. It passed on an AMD integrated GPU
-  (Linux, Mesa RADV) and on an NVIDIA desktop GPU (Linux, proprietary driver) on the pinned AntBox
-  release, with the picture drawn full width and no errors from Vulkan's validation layer.
+- It boots to the title screen and the main menu, and goes from there into the first level.
+- The mercenary stands up in the transport plane and walks. Lighting, textures and the characters
+  look right in the pictures.
+- Music, ambience and voice lines are in the recorded sound.
+- It ran on AMD and NVIDIA graphics on Linux, and on a Steam Deck. This exact version, with the public
+  AntBox it is pinned to, was checked on the Steam Deck.
+
+Added by the port:
+
+- **QUIT GAME** on the main menu; A asks once more before it closes.
+- Settings (Back + Start, or F1) for resolution, aspect ratio, frame pacing, anti-aliasing and
+  texture filter, kept between runs. The code also has a PC SETTINGS page inside the game's own
+  OPTIONS; it appears once the public AntBox has the part it needs.
+- Fixes for bugs found by Mercenaries Recompiled (see Credits): short sounds and voice lines that
+  were dropped, a sound used after it was freed, a traffic list that could overflow, traffic totals
+  kept from the last world, a lock when a voice line can't start, and a loading stall. The first two
+  were seen happening here; the others are precautions. `MERC_RETAIL=1` turns these fixes off.
 
 What has **not** been tested:
 
-- Playing in a window by hand, a real controller, or the keyboard.
-- Sound: it plays (music streams, sound banks load), but nobody has listened to it.
-- Anything past the first minutes of the first level, saves, and other GPUs.
+- Anything past the first minutes of the first level.
+- Saving and loading, and longer play with a real controller or the keyboard.
 - Windows. Linux is the only target so far.
 
 Known problems:
@@ -82,10 +91,13 @@ writes a summary of what the log shows.
 | `regen.sh` | default.xbe to C with AntBox's recompiler |
 | `build.sh`, `CMakeLists.txt` | the build, against `../antbox` |
 | `src/game/main.c` | start-up: memory map, kernel, runtime settings for this game |
-| `src/game/recomp/recomp_hooks.c` | wrappers on the game's own functions (one debug dump so far) |
+| `src/game/recomp/recomp_hooks.c` | wrappers on the game's own functions |
+| `src/game/game_fixes.c` | fixes for bugs in the game |
+| `src/game/menu_quit.c`, `pc_settings.c` | QUIT GAME and the PC SETTINGS page |
 | `src/game/recomp/recomp_manual.c` | hand-written replacements for functions (none yet) |
 | `src/game/env/recomp_env_game.h` | this game's defaults for AntBox's runtime settings |
-| `config/seed_functions.json` | function starts the disassembler can't find by itself |
+| `config/` | function starts the disassembler can't find by itself, and two waits that sleep instead of spinning |
+| `tools/patch-gen.py` | the one fix that sits inside a generated function (`regen.sh` runs it) |
 | `tools/` | the check and boot scripts |
 
 ## Credits
@@ -93,8 +105,9 @@ writes a summary of what the log shows.
 - [Mercenaries Recompiled](https://github.com/KraftMacAndChee/Mercenaries-Recompiled) by Trenton
   Turner (KraftMacAndChee), MIT. It is a native Windows port of the same game on its own runtime,
   and was this port's starting point and reference: its documentation and findings, such as where
-  the game keeps its Direct3D device. No code has been taken from it yet. Its many game fixes are
-  to be carried over one by one, with credit, as this port reaches the places they're needed.
+  the game keeps its Direct3D device. The bugs behind this
+  port's own game fixes (`src/game/game_fixes.c`) were found there; the fixes here are written anew.
+  More are to be carried over, with credit, as this port reaches the places they're needed.
 - [AntBox](https://github.com/AntAir267/antbox), built on sp00nz's
   [xboxrecomp](https://github.com/sp00nznet/xboxrecomp) and xenophobentx's
   [`takedawn` branch](https://github.com/xenophobentx/xboxrecomp/tree/takedawn), and on

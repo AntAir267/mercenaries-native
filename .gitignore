@@ -58,3 +58,10 @@ __pycache__/
 
 # Logs
 *.log
+
+# Look reference (a frame of the game: never committed)
+/tests/look-ref/
+
+# Release-move build output
+/release-out/
+/bin-smoke/

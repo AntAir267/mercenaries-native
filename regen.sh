@@ -5,7 +5,7 @@
 # ANTBOX_PIN; XBOXRECOMP_DIR overrides). Generated code only
 # builds against the toolkit that generated it.
 #
-# Same pipeline as ../mechassault2-native/regen.sh. Order matters: disasm
+# Order matters: disasm
 # rewrites functions.json from scratch, so naming runs after it, recomp last.
 #
 #   xbe_parser    section layout -> build/xr/analysis.json
@@ -83,10 +83,11 @@ tail -1 "$OUT/abi.log"
 
 # --split 250: 1000 functions per file does not build in 15 GB.
 # Guest busy-waits lowered to sleeping waits (tools.recomp --spin-waits):
-# config/spin_waits.json, once this title's waits are found (as MA2).
+# config/spin_waits.json (D3D's two KickOff waits). MERC_NO_SPIN_WAITS=1 leaves them as they
+# are in the game, for an A/B (tools/spin_ab.sh).
 # MERC_RECOMP_EXTRA: more recomp options, for an A/B (e.g. --no-reg-locals).
 SPIN=()
-[[ -f "$MERC/config/spin_waits.json" ]] && SPIN=(--spin-waits "$MERC/config/spin_waits.json")
+[[ -z "${MERC_NO_SPIN_WAITS:-}" && -f "$MERC/config/spin_waits.json" ]] && SPIN=(--spin-waits "$MERC/config/spin_waits.json")
 echo "==> recomp"
 (cd "$RECOMP" && "$PY" -m tools.recomp "$XBE" --all --split 250 \
     --disasm-dir  "$OUT/disasm" \
@@ -98,5 +99,8 @@ echo "==> recomp"
     "${SPIN[@]}" ${MERC_RECOMP_EXTRA:-} \
     -o "$OUT/recomp") > "$OUT/recomp.log" 2>&1 || { tail -30 "$OUT/recomp.log"; exit 1; }
 grep -E "unresolved|Complete|functions|failed" "$OUT/recomp.log" | tail -12
+
+echo "==> patch-gen"
+"$PY" -I "$MERC/tools/patch-gen.py" "$GEN" || exit 1
 
 echo "==> done"

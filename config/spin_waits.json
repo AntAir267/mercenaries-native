@@ -1,0 +1,14 @@
+{
+  "auto": false,
+  "sites": [
+    {
+      "va": "0x0028E740",
+      "note": "D3D CDevice_KickOff (sub_0028E700): spins until the GPU side clears the kick bit, 0x100410 bit 16; the runtime's ack wakes it (kick_cleared). The same instructions as DS2's 0x0012FAB0"
+    },
+    {
+      "va": "0x0028E7F0",
+      "note": "D3D_KickOff2 (sub_0028E7B0): the same wait in the other KickOff, as DS2's 0x0012FB60"
+    }
+  ],
+  "exclude": []
+}
