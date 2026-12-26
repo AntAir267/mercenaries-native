@@ -21,8 +21,9 @@
 # - the picture changes after Y: the last dump differs from the one at 150 s.
 # Frame dumps every 500 flips (about 8 s) in work/check/fb; summary work/check/summary.txt.
 #
-# Usage: tools/check.sh [BIN]   (default bin/merc)
-#   MERC_GAME_DIR   the game files (default ~/.local/share/mercenaries-native/game)
+# Usage: tools/check.sh [BIN [GAME]]   (default bin/merc, and MERC_GAME_DIR or ~/.local/share/mercenaries-native/game)
+# The game's log is work/check/run.log. Without the run-check helper or ImageMagick's `compare`, plainer tests
+# stand in: the flip count must rise, and the dumps must differ byte for byte.
 #   MERC_CHECK_OUT  the output folder (default work/check); its old results are removed first
 #   RECOMP_DEBUG    added to the check's own settings, e.g. crash_test=hang:195 to prove the hang test
 #   MERC_SKIP_START  leave out the two timed Starts, to prove the extra ones work
@@ -37,7 +38,7 @@
 set -uo pipefail
 MERC="$(cd "$(dirname "$0")/.." && pwd)"
 BIN="${1:-$MERC/bin/merc}"
-GAME="${MERC_GAME_DIR:-$HOME/.local/share/mercenaries-native/game}"
+GAME="${2:-${MERC_GAME_DIR:-$HOME/.local/share/mercenaries-native/game}}"
 OUT="${MERC_CHECK_OUT:-$MERC/work/check}"
 RUN_CHECK=""; [[ -f "$MERC/tools/farm.env" ]] && . "$MERC/tools/farm.env"
 rm -rf "$OUT/fb" "$OUT/saves" "$OUT/run.log" "$OUT/summary.txt"; mkdir -p "$OUT/fb" "$OUT/saves"
@@ -82,10 +83,16 @@ last_hang=$(grep '^\[HANG\]' "$L" | tail -1)
 if [[ -n "${MERC_NO_DUMPS:-}" ]]; then frames=(--no-frames); else frames=(--dumps "$OUT/fb" --fresh 20); fi
 if [[ -x "$RUN_CHECK" ]]; then
     hang=$("$RUN_CHECK" "$L" "${frames[@]}" --allow-resumed 2>&1) || fail+=("${hang:-run-check gave no answer}")
-elif [[ -n "$RUN_CHECK" ]]; then
-    fail+=("$RUN_CHECK is missing, so the hang test can't run")
 else
-    echo "note: no freeze test here (its helper is not in this repository); look for [HANG] in the log"
+    # The last three flip counts the same: frozen, even too late for the watchdog.
+    flips=$(grep -o '^\[FRAME\] flip [0-9]*' "$L" | grep -o '[0-9]*$' | tail -3)
+    [[ -n "$flips" ]] || flips=$(grep -o ': frame at flip [0-9]*' "$L" | grep -o '[0-9]*$' | tail -3)
+    (( $(wc -w <<< "$flips") == 3 && $(sort -u <<< "$flips" | wc -l) > 1 )) \
+        || fail+=("no new frames at the end (flip counts: ${flips//$'\n'/ })")
+    if [[ -z "${MERC_NO_DUMPS:-}" ]]; then
+        same=$(ls "$OUT/fb"/*.bmp 2>/dev/null | tail -3 | xargs -r cksum | awk '{print $1 $2}' | uniq | wc -l)
+        (( same > 1 )) || fail+=("the picture stopped changing: the last three dumps are the same or missing")
+    fi
 fi
 # The dump just before Y (the line logging the 150 s pad step) against the last.
 y_line=$(grep -n 'PAD: t=150[0-9][0-9][0-9] ms' "$L" | head -1 | cut -d: -f1)
@@ -112,8 +119,10 @@ elif command -v compare >/dev/null && [[ -n "$before" && -n "$last" && "$before"
                 && look="LOOK DRIFT: $drift pixels differ from the reference (limit ${MERC_LOOK_MAX:-20000})"
         fi
     fi
-elif ! command -v compare >/dev/null; then
-    fail+=("ImageMagick compare is missing, so the after-Y picture test can't run")
+elif [[ -n "$before" && -n "$last" && "$before" != "$last" ]]; then
+    echo "note: no ImageMagick compare here, so the picture after Y is only checked for any change"
+    cmp -s "$before" "$last" && fail+=("the picture after Y is the same ($(basename "$before") and $(basename "$last"))")
+    [[ -z "${MERC_LOOK_REF:-}" ]] || fail+=("the look reference needs ImageMagick compare")
 else
     fail+=("no dump before Y and after it to compare (before='${before##*/}' last='${last##*/}')")
 fi

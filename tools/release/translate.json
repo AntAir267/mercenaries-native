@@ -1,0 +1,26 @@
+{
+ "files": [
+  "config/seed_functions.json",
+  "config/manual_functions.json",
+  "config/spin_waits.json",
+  "src/game/recomp/recomp_hooks.c",
+  "tools/patch-gen.py"
+ ],
+ "disasm": [
+  "--seed-functions",
+  "{config}/seed_functions.json"
+ ],
+ "recomp": [
+  "--split",
+  "250",
+  "--manual-functions",
+  "{config}/manual_functions.json",
+  "--exclude-manual",
+  "{config}/recomp_hooks.c",
+  "--spin-waits",
+  "{config}/spin_waits.json"
+ ],
+ "after": [
+  "patch-gen.py"
+ ]
+}

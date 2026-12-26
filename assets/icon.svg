@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Our own drawing: a playing card in a sight. Nothing here comes from the game. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#59613f"/><stop offset="1" stop-color="#252a1b"/></linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f2e2"/><stop offset="1" stop-color="#d8cfb2"/></linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="88" fill="url(#bg)"/>
+  <g transform="rotate(-9 256 256)">
+    <rect x="152" y="112" width="220" height="308" rx="22" fill="#14170e" opacity=".5"/>
+    <rect x="142" y="100" width="220" height="308" rx="22" fill="url(#card)"/>
+    <g id="s" fill="#1d1f1a">
+      <path d="M252 158 C230 200 176 222 176 270 C176 306 220 318 243 290 C242 318 234 334 218 348 L286 348 C270 334 262 318 261 290 C284 318 328 306 328 270 C328 222 274 200 252 158 Z"/>
+    </g>
+    <path id="p" d="M170 118 C165 128 153 133 153 144 C153 153 163 155 168 149 C168 155 166 159 162 162 L178 162 C174 159 172 155 172 149 C177 155 187 153 187 144 C187 133 175 128 170 118 Z" fill="#1d1f1a"/>
+    <path d="M170 118 C165 128 153 133 153 144 C153 153 163 155 168 149 C168 155 166 159 162 162 L178 162 C174 159 172 155 172 149 C177 155 187 153 187 144 C187 133 175 128 170 118 Z" fill="#1d1f1a" transform="rotate(180 252 254)"/>
+  </g>
+  <g fill="none" stroke="#e2572b" stroke-width="16" stroke-linecap="round">
+    <circle cx="256" cy="256" r="150"/>
+    <path d="M256 60 V148 M256 364 V452 M60 256 H148 M364 256 H452"/>
+  </g>
+  <circle cx="256" cy="256" r="11" fill="#e2572b"/>
+</svg>

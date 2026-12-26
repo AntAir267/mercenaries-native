@@ -10,7 +10,14 @@ replaces the Xbox kernel natively and draws through Vulkan.
 no code generated from the game. Its `regen.sh` makes that code on your machine
 from your own `default.xbe`.
 
-## How far it is (2026-12-24)
+## Download
+
+The [releases page](https://github.com/AntAir267/mercenaries-native/releases) has an AppImage for Linux.
+Run it and show it your own copy of the USA disc (an .iso or .xiso image, or a folder with the disc's
+files). It builds the game from that on your computer, once, and starts it from then on. It's an early
+alpha: the release notes say what has been tested and what hasn't.
+
+## How far it is (2026-12-26)
 
 **Early: only the start of the first level has been tested, by scripted runs. Nobody has played it
 through by hand yet.**
@@ -21,15 +28,13 @@ What has been seen working in those runs:
 - The mercenary stands up in the transport plane and walks. Lighting, textures and the characters
   look right in the pictures.
 - Music, ambience and voice lines are in the recorded sound.
-- It ran on AMD and NVIDIA graphics on Linux, and on a Steam Deck. This exact version, with the public
-  AntBox it is pinned to, was checked on the Steam Deck.
+- It ran on AMD and NVIDIA graphics on Linux, and on a Steam Deck.
 
 Added by the port:
 
 - **QUIT GAME** on the main menu; A asks once more before it closes.
 - Settings (Back + Start, or F1) for resolution, aspect ratio, frame pacing, anti-aliasing and
-  texture filter, kept between runs. The code also has a PC SETTINGS page inside the game's own
-  OPTIONS; it appears once the public AntBox has the part it needs.
+  texture filter, kept between runs. They are also in the game's own OPTIONS, under PC SETTINGS.
 - Fixes for bugs found by Mercenaries Recompiled (see Credits): short sounds and voice lines that
   were dropped, a sound used after it was freed, a traffic list that could overflow, traffic totals
   kept from the last world, a lock when a voice line can't start, and a loading stall. The first two
@@ -99,6 +104,7 @@ writes a summary of what the log shows.
 | `config/` | function starts the disassembler can't find by itself, and two waits that sleep instead of spinning |
 | `tools/patch-gen.py` | the one fix that sits inside a generated function (`regen.sh` runs it) |
 | `tools/` | the check and boot scripts |
+| `tools/release/` | what the download is made from: its notes, settings and the list of the disc's files |
 
 ## Credits
 
